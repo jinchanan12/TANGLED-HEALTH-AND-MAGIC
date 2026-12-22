@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TANGLED HEALTH AND MAGIC — คำนวณ BMI &amp; TDEE ทุกช่วงวัย</title>
+
+  <!-- Google Fonts: Inter + Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif']
+          },
+          colors: {
+            cream: '#FFF9FB',
+            lavender: {
+              50: '#FAF6FF',
+              100: '#F1E8FF',
+              200: '#E2D2FF',
+              300: '#CBB3FF',
+              400: '#AE8DF5',
+              600: '#7D5CC9',
+              700: '#6243A8',
+              800: '#472D82'
+            },
+            rose: {
+              50: '#FFF5F8',
+              100: '#FFE3EC',
+              200: '#FFC7DA',
+              300: '#F59BB8'
+            },
+            gold: {
+              100: '#FFFDF2',
+              200: '#FEF3C7',
+              300: '#FDE68A',
+              400: '#ECCB77',
+              500: '#CFA34B'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Pastel fairytale cartoon princess theme */
+    body {
+      background:
+        radial-gradient(circle at 14% 14%, rgba(255, 199, 218, 0.36) 0%, transparent 42%),
+        radial-gradient(circle at 86% 18%, rgba(203, 179, 255, 0.42) 0%, transparent 46%),
+        radial-gradient(circle at 50% 90%, rgba(253, 230, 138, 0.45) 0%, transparent 54%),
+        linear-gradient(180deg, #FBF4FF 0%, #FFF9FB 48%, #FFF8EC 100%);
+      color: #472D82;
+      overflow-x: hidden;
+    }
+
+    @keyframes floatLantern {
+      0% {
+        transform: translateY(18vh) translateX(0px) rotate(-2.5deg);
+      }
+      50% {
+        transform: translateY(-55vh) translateX(14px) rotate(3deg);
+      }
+      100% {
+        transform: translateY(-130vh) translateX(-6px) rotate(-2deg);
+      }
+    }
+
+    @keyframes driftLantern {
+      0% {
+        transform: translate(0px, 24vh) rotate(-2deg);
+      }
+      50% {
+        transform: translate(18px, -50vh) rotate(2.5deg);
+      }
+      100% {
+        transform: translate(-10px, -130vh) rotate(-1.5deg);
+      }
+    }
+
+    @keyframes twinkleSparkle {
+      0%, 100% {
+        opacity: 0.25;
+        transform: scale(0.75) rotate(0deg);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.25) rotate(20deg);
+      }
+    }
+
+    @keyframes gentleBob {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    .lantern-float {
+      animation: floatLantern linear infinite;
+    }
+
+    .lantern-drift {
+      animation: driftLantern linear infinite;
+    }
+
+    .sparkle-twinkle {
+      animation: twinkleSparkle 3.2s ease-in-out infinite;
+    }
+
+    .princess-bob {
+      animation: gentleBob 3.8s ease-in-out infinite;
+    }
+
+    .royal-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(251, 244, 255, 0.92) 55%, rgba(255, 245, 248, 0.9) 100%);
+      border: 2px solid #ECCB77;
+      box-shadow:
+        0 14px 34px -12px rgba(125, 92, 201, 0.16),
+        0 0 0 4px rgba(255, 227, 236, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .magic-btn {
+      background: linear-gradient(135deg, #F59BB8 0%, #AE8DF5 52%, #ECCB77 165%);
+      box-shadow: 0 10px 24px -6px rgba(174, 141, 245, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .magic-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+      box-shadow: 0 14px 28px -6px rgba(174, 141, 245, 0.62);
+    }
+
+    .magic-btn:active {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .royal-title-script {
+      background: linear-gradient(115deg, #6243A8 0%, #D97A9B 45%, #CFA34B 85%, #8B5CF6 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 2px 6px rgba(125, 92, 201, 0.16));
+    }
+
+    .monrose-title-frame {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-left: auto;
+      margin-right: auto;
+      padding: 0.4rem 1.75rem 0.85rem;
+    }
+
+    .monrose-title-line-top {
+      font-family: "Noto Sans Thai", "Inter", Georgia, serif;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: linear-gradient(125deg, #F6C596 0%, #E79AB8 48%, #F3CA86 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: 1.1px rgba(154, 92, 114, 0.48);
+      filter: drop-shadow(0 3px 8px rgba(217, 122, 155, 0.28));
+    }
+
+    .monrose-title-line-bottom {
+      font-family: "Noto Sans Thai", "Inter", Georgia, serif;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      background: linear-gradient(115deg, #E89BB8 0%, #F4C87E 55%, #B893F5 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: 1.1px rgba(124, 76, 138, 0.44);
+      filter: drop-shadow(0 3px 10px rgba(184, 147, 245, 0.28));
+    }
+  </style>
+</head>
+<body class="min-h-screen relative selection:bg-rose-100 selection:text-lavender-800">
+  <!-- Ambient Floating Lanterns & Animated Sparkles -->
+  <div id="ambient-layer" class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true"></div>
+
+  <!-- Corona Sunburst & Purple Lily Decorative Corner Accent -->
+  <svg viewBox="0 0 180 180" class="pointer-events-none fixed top-2 right-2 w-28 sm:w-40 opacity-35 z-0" aria-hidden="true">
+    <g stroke="#CFA34B" stroke-width="1.6" fill="none" stroke-linecap="round">
+      <circle cx="98" cy="78" r="22" fill="#FDE68A" fill-opacity="0.45" stroke="none" />
+      <path d="M98 20 Q104 42 98 52 Q92 42 98 20 Z" fill="#FEF3C7" />
+      <path d="M98 136 Q104 114 98 104 Q92 114 98 136 Z" fill="#FEF3C7" />
+      <path d="M40 78 Q62 72 72 78 Q62 84 40 78 Z" fill="#FEF3C7" />
+      <path d="M156 78 Q134 72 124 78 Q134 84 156 78 Z" fill="#FEF3C7" />
+      <path d="M58 38 Q76 48 80 58 Q68 54 58 38 Z" fill="#FEF3C7" />
+      <path d="M138 38 Q120 48 116 58 Q128 54 138 38 Z" fill="#FEF3C7" />
+      <path d="M58 118 Q76 108 80 98 Q68 102 58 118 Z" fill="#FEF3C7" />
+      <path d="M138 118 Q120 108 116 98 Q128 102 138 118 Z" fill="#FEF3C7" />
+    </g>
+    <g transform="translate(36, 86)" fill="#E2D2FF" fill-opacity="0.85" stroke="#7D5CC9" stroke-width="1.2">
+      <path d="M36 28 C16 20, 6 6, 20 0 C32 -4, 42 12, 36 28 Z" />
+      <path d="M36 28 C20 42, 4 46, 0 32 C-2 20, 18 18, 36 28 Z" />
+      <path d="M36 28 C44 48, 38 66, 24 62 C14 58, 22 40, 36 28 Z" />
+      <path d="M36 28 C58 26, 72 34, 66 48 C60 58, 44 44, 36 28 Z" />
+      <circle cx="36" cy="28" r="4" fill="#FDE68A" />
+    </g>
+  </svg>
+
+  <!-- Main Wrapper -->
+  <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <!-- Header -->
+    <header class="text-center mb-6 sm:mb-8 relative flex flex-col items-center">
+      <!-- Corona Sun & Lavender Flourish Crest -->
+      <div class="flex justify-center w-full mb-2">
+        <svg viewBox="0 0 560 124" class="w-full max-w-xl mx-auto h-20 sm:h-24 drop-shadow-sm" aria-label="ตราสัญลักษณ์ดวงอาทิตย์และลายเถาโคโรนา">
+          <defs>
+            <linearGradient id="crestSunGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFF5B8" />
+              <stop offset="60%" stop-color="#FDE08D" />
+              <stop offset="100%" stop-color="#E6B84C" />
+            </linearGradient>
+            <linearGradient id="crestVineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#9B7CE8" />
+              <stop offset="50%" stop-color="#E89BB8" />
+              <stop offset="100%" stop-color="#9B7CE8" />
+            </linearGradient>
+          </defs>
+
+          <!-- Left Lavender Swirls & Petals -->
+          <path d="M235 66 C195 36, 145 38, 118 62 C100 78, 72 82, 48 64 C66 86, 98 92, 128 74 C154 58, 192 56, 224 76" fill="none" stroke="url(#crestVineGrad)" stroke-width="5.5" stroke-linecap="round" />
+          <path d="M168 50 C156 32, 134 36, 140 54 C146 66, 162 62, 168 50 Z" fill="#CBB3FF" opacity="0.85" />
+          <path d="M88 74 C72 88, 56 84, 62 68 Z" fill="#F59BB8" opacity="0.75" />
+          <circle cx="112" cy="44" r="5.5" fill="#FFE3EC" stroke="#D97A9B" stroke-width="1.4" />
+          <circle cx="188" cy="42" r="4" fill="#FDE68A" />
+          <circle cx="148" cy="86" r="3.5" fill="#AE8DF5" />
+
+          <!-- Right Lavender Swirls & Petals -->
+          <path d="M325 66 C365 36, 415 38, 442 62 C460 78, 488 82, 512 64 C494 86, 462 92, 432 74 C406 58, 368 56, 336 76" fill="none" stroke="url(#crestVineGrad)" stroke-width="5.5" stroke-linecap="round" />
+          <path d="M392 50 C404 32, 426 36, 420 54 C414 66, 398 62, 392 50 Z" fill="#CBB3FF" opacity="0.85" />
+          <path d="M472 74 C488 88, 504 84, 498 68 Z" fill="#F59BB8" opacity="0.75" />
+          <circle cx="448" cy="44" r="5.5" fill="#FFE3EC" stroke="#D97A9B" stroke-width="1.4" />
+          <circle cx="372" cy="42" r="4" fill="#FDE68A" />
+          <circle cx="412" cy="86" r="3.5" fill="#AE8DF5" />
+
+          <!-- Center Corona Sunburst -->
+          <g transform="translate(280, 62)">
+            <path d="M0 -54 C8 -34, 18 -30, 12 -18 C24 -28, 38 -36, 34 -20 C24 -12, 22 -4, 34 -2 C48 0, 56 12, 38 14 C24 14, 18 20, 26 32 C34 44, 18 50, 10 34 C4 24, -4 24, -10 34 C-18 50, -34 44, -26 32 C-18 20, -24 14, -38 14 C-56 12, -48 0, -34 -2 C-22 -4, -24 -12, -34 -20 C-38 -36, -24 -28, -12 -18 C-18 -30, -8 -34, 0 -54 Z" fill="url(#crestSunGrad)" stroke="#CFA34B" stroke-width="2" />
+            <circle cx="0" cy="0" r="19" fill="#FFFDF2" stroke="#D9A738" stroke-width="2" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-100/90 border border-gold-400 text-lavender-800 text-xs sm:text-sm font-semibold shadow-sm mb-3">
+        <span>✦</span>
+        <span>เจ้าหญิงราพันเซล • อาณาจักรโคโรนาและเทศกาลโคมลอย</span>
+        <span>✦</span>
+      </div>
+
+      <!-- Calligraphic Rose-Gold & Lavender Title with Flourishes (Non-Overlapping) -->
+      <div class="monrose-title-frame w-full max-w-2xl mx-auto text-center">
+        <div class="relative w-full flex flex-col items-center justify-center text-center px-4 sm:px-10 py-3 rounded-3xl bg-white/75 backdrop-blur-[2px] border border-rose-200/80 shadow-sm">
+          <!-- Left Flourish & Rose Accent -->
+          <svg viewBox="0 0 110 110" class="hidden sm:block w-20 h-20 absolute -left-8 -bottom-3 pointer-events-none" aria-hidden="true">
+            <path d="M96 48 C68 22, 24 30, 24 64 C24 90, 52 98, 72 84" fill="none" stroke="url(#scriptRibbonGrad)" stroke-width="3.2" stroke-linecap="round" />
+            <g transform="translate(64, 84)">
+              <circle cx="0" cy="0" r="17" fill="url(#rosePetalGrad)" stroke="#B66D86" stroke-width="1.4" />
+              <path d="M-8 1 C-9 -8, 6 -10, 9 -1 C11 7, 1 12, -5 8" fill="none" stroke="#FFFDF8" stroke-width="1.8" stroke-linecap="round" />
+            </g>
+          </svg>
+
+          <!-- Right Flourish & Sparkles -->
+          <svg viewBox="0 0 110 110" class="hidden sm:block w-20 h-20 absolute -right-8 -top-3 pointer-events-none" aria-hidden="true">
+            <path d="M12 36 C46 16, 86 24, 92 56 C98 84, 72 102, 42 94" fill="none" stroke="url(#scriptRibbonGrad)" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M58 10 L62 22 L74 26 L62 30 L58 42 L54 30 L42 26 L54 22 Z" fill="#F4C87E" stroke="#B98A42" stroke-width="0.9" />
+            <circle cx="88" cy="24" r="3.5" fill="#F2A9C3" />
+          </svg>
+
+          <div class="monrose-title-line-top text-2xl sm:text-4xl md:text-[2.5rem] leading-tight">
+            TANGLED HEALTH
+          </div>
+          <div class="monrose-title-line-bottom text-2xl sm:text-4xl md:text-[2.6rem] leading-tight mt-0.5">
+            AND MAGIC ✦
+          </div>
+          <div class="mt-1 text-xs sm:text-sm font-bold tracking-wide text-lavender-700/95">
+            อาณาจักรโคโรนา • สุขภาพและสมดุลแห่งโคมลอย
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-4 text-sm sm:text-base text-lavender-700 font-medium max-w-2xl mx-auto">
+        คำนวณดัชนีมวลกาย (BMI) และพลังงานที่ใช้ต่อวัน (TDEE) สูตร Mifflin-St Jeor รองรับทุกช่วงวัย พร้อมจานเสวยสมดุลแห่งโคโรนา
+      </p>
+
+      <!-- Two-Page Switcher -->
+      <nav
+        aria-label="สลับหน้าแอป"
+        class="mt-5 inline-flex p-1.5 rounded-2xl bg-rose-50/90 border-2 border-rose-200 shadow-sm gap-1.5"
+      >
+        <button
+          type="button"
+          id="tab-calculator"
+          class="px-4 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-lavender-400 to-rose-300 text-white shadow transition"
+        >
+          หน้า 1: คำนวณ &amp; จานเสวย
+        </button>
+        <button
+          type="button"
+          id="tab-memories"
+          class="px-4 sm:px-6 py-2.5 rounded-xl text-sm font-bold text-lavender-700 hover:bg-white/80 transition flex items-center gap-1.5"
+        >
+          <span>🏮 หน้า 2: โคมความทรงจำ</span>
+          <span id="memory-count-badge" class="px-2 py-0.5 text-xs rounded-full bg-gold-200 text-lavender-800">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- PAGE 1: Calculator, Royal Character & Royal Plate -->
+    <main id="page-calculator" class="space-y-6">
+      <!-- Rapunzel Guide Banner -->
+      <section class="royal-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4 relative overflow-hidden">
+        <div class="princess-bob shrink-0 w-24 h-24 rounded-2xl bg-gradient-to-br from-lavender-100 to-gold-100 border-2 border-gold-400 flex items-center justify-center shadow-inner overflow-hidden">
+          <svg viewBox="0 0 112 112" class="w-22 h-22" aria-label="เจ้าหญิงราพันเซล">
+            <circle cx="56" cy="56" r="48" fill="#F5EEFF" />
+            <path d="M28 54 C14 78, 22 104, 44 106 C58 107, 62 94, 52 88" stroke="#F4C430" stroke-width="11" stroke-linecap="round" fill="none" />
+            <path d="M84 54 C98 78, 90 104, 68 106 C54 107, 50 94, 60 88" stroke="#F4C430" stroke-width="11" stroke-linecap="round" fill="none" />
+            <path d="M28 54 C14 78, 22 104, 44 106" stroke="#FFE07D" stroke-width="3.5" stroke-dasharray="6 7" stroke-linecap="round" fill="none" />
+            <path d="M84 54 C98 78, 90 104, 68 106" stroke="#FFE07D" stroke-width="3.5" stroke-dasharray="6 7" stroke-linecap="round" fill="none" />
+            <circle cx="24" cy="68" r="3.2" fill="#F9A8D4" />
+            <circle cx="88" cy="70" r="3" fill="#C4B5FD" />
+            <circle cx="30" cy="88" r="2.8" fill="#FDE68A" />
+            <path d="M39 33 L45 18 L56 29 L67 18 L73 33 Z" fill="#FCD34D" stroke="#B45309" stroke-width="2" />
+            <circle cx="56" cy="24" r="3" fill="#9333EA" />
+            <circle cx="56" cy="53" r="20" fill="#FFF1E6" />
+            <circle cx="48" cy="53" r="3.2" fill="#2E7D5B" />
+            <circle cx="64" cy="53" r="3.2" fill="#2E7D5B" />
+            <circle cx="42" cy="58" r="3.2" fill="#F9A8D4" opacity="0.7" />
+            <circle cx="70" cy="58" r="3.2" fill="#F9A8D4" opacity="0.7" />
+            <path d="M49 62 Q56 68 63 62" stroke="#B85D78" stroke-width="2.5" fill="none" stroke-linecap="round" />
+            <text x="79" y="42" font-size="9" fill="#F59E0B">♥</text>
+            <text x="88" y="34" font-size="7" fill="#FBBF24">♥</text>
+            <path d="M34 104 Q56 72 78 104 Z" fill="#8B5CF6" />
+            <path d="M46 104 L56 82 L66 104 Z" fill="#EDE9FE" />
+          </svg>
+        </div>
+        <div class="text-center sm:text-left">
+          <div class="text-xs font-bold uppercase tracking-wider text-lavender-600">คำแนะนำการกรอกข้อมูล</div>
+          <p id="guide-message" class="text-sm sm:text-base font-medium text-lavender-800 mt-0.5">
+            กรอกน้ำหนัก ส่วนสูง อายุ เพศ และระดับกิจกรรม แล้วกด <strong>ปล่อยโคมคำนวณ</strong> เพื่อประเมิน BMI, TDEE และสัดส่วนสารอาหารเบื้องต้น
+          </p>
+        </div>
+      </section>
+
+      <!-- Input Form Card -->
+      <section class="royal-card rounded-3xl p-5 sm:p-7">
+        <form id="health-form" novalidate class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label for="weight" class="block text-sm font-bold text-lavender-800 mb-1.5">
+                น้ำหนัก (kg)
+              </label>
+              <input
+                id="weight"
+                type="number"
+                step="0.1"
+                min="2"
+                max="350"
+                placeholder="เช่น 55"
+                class="w-full rounded-2xl border-2 border-lavender-200 bg-white px-4 py-3 text-lavender-800 font-semibold focus:outline-none focus:border-lavender-400"
+              />
+            </div>
+
+            <div>
+              <label for="height" class="block text-sm font-bold text-lavender-800 mb-1.5">
+                ส่วนสูง (cm)
+              </label>
+              <input
+                id="height"
+                type="number"
+                step="0.1"
+                min="40"
+                max="260"
+                placeholder="เช่น 165"
+                class="w-full rounded-2xl border-2 border-lavender-200 bg-white px-4 py-3 text-lavender-800 font-semibold focus:outline-none focus:border-lavender-400"
+              />
+            </div>
+
+            <div>
+              <label for="age" class="block text-sm font-bold text-lavender-800 mb-1.5">
+                อายุ (ปี) — ทุกช่วงวัย
+              </label>
+              <input
+                id="age"
+                type="number"
+                step="1"
+                min="1"
+                max="120"
+                placeholder="เช่น 8, 15, 28 หรือ 70"
+                class="w-full rounded-2xl border-2 border-lavender-200 bg-white px-4 py-3 text-lavender-800 font-semibold focus:outline-none focus:border-lavender-400"
+              />
+            </div>
+
+            <div>
+              <label for="gender" class="block text-sm font-bold text-lavender-800 mb-1.5">
+                เพศสำหรับสูตรคำนวณ
+              </label>
+              <select
+                id="gender"
+                class="w-full rounded-2xl border-2 border-lavender-200 bg-white px-4 py-3 text-lavender-800 font-semibold focus:outline-none focus:border-lavender-400"
+              >
+                <option value="">-- เลือกเพศ --</option>
+                <option value="female">หญิง (ราพันเซล)</option>
+                <option value="male">ชาย (ฟลินน์)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 5 Activity Levels -->
+          <div>
+            <label for="activity" class="block text-sm font-bold text-lavender-800 mb-1.5">
+              ระดับกิจกรรม (5 ระดับ)
+            </label>
+            <select
+              id="activity"
+              class="w-full rounded-2xl border-2 border-lavender-200 bg-white px-4 py-3 text-lavender-800 font-semibold focus:outline-none focus:border-lavender-400"
+            >
+              <option value="">-- เลือกระดับกิจกรรม --</option>
+              <option value="1.2">1. ไม่ออกกำลังกาย / นั่งทำงานเป็นหลัก (× 1.2)</option>
+              <option value="1.375">2. ออกกำลังกายเบาๆ 1–3 วัน/สัปดาห์ (× 1.375)</option>
+              <option value="1.55">3. ออกกำลังกายปานกลาง 3–5 วัน/สัปดาห์ (× 1.55)</option>
+              <option value="1.725">4. ออกกำลังกายหนัก 6–7 วัน/สัปดาห์ (× 1.725)</option>
+              <option value="1.9">5. ใช้แรงงานหนัก / นักกีฬาฝึกซ้อมหนัก (× 1.9)</option>
+            </select>
+          </div>
+
+          <!-- Validation Alert Box -->
+          <div
+            id="error-box"
+            role="alert"
+            class="hidden rounded-2xl border-2 border-rose-300 bg-rose-50 px-4 py-3 text-rose-800 text-sm font-semibold flex items-center gap-2.5"
+          >
+            <span>⚠️</span>
+            <span id="error-text">กรุณากรอกข้อมูลให้ครบถ้วนและถูกต้อง</span>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+            <button
+              id="calculate-btn"
+              type="submit"
+              class="magic-btn flex-1 rounded-2xl px-6 py-3.5 text-white font-extrabold text-base tracking-wide flex items-center justify-center gap-2"
+            >
+              <span>🏮</span>
+              <span>ปล่อยโคมคำนวณ</span>
+            </button>
+            <button
+              id="reset-btn"
+              type="button"
+              class="rounded-2xl border-2 border-gold-400 bg-gold-100 hover:bg-gold-200 text-lavender-800 font-bold px-6 py-3.5 text-base transition"
+            >
+              ล้างข้อมูล
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Results Section -->
+      <section id="results-section" class="hidden space-y-6">
+        <!-- Royal Character Illustration Placed ABOVE BMI & TDEE Cards -->
+        <div class="royal-card rounded-3xl p-5 sm:p-6 text-center">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold-100 border border-gold-300 text-lavender-800 text-xs sm:text-sm font-bold mb-3">
+            <span>✨</span>
+            <span id="royal-badge-text">ภาพจำลองแห่งโคโรนา</span>
+          </div>
+
+          <div id="royal-character-container" class="flex justify-center items-center min-h-[190px]"></div>
+
+          <!-- Big Clear Status Label & Formal Speech Bubble Below Character -->
+          <div class="mt-3 flex flex-col items-center gap-2.5">
+            <div
+              id="royal-status-big"
+              class="text-3xl sm:text-4xl font-extrabold tracking-wide px-7 py-2 rounded-2xl border-2 shadow-sm bg-lavender-100 border-lavender-300 text-lavender-800"
+            >
+              สมส่วน
+            </div>
+            <div
+              id="royal-speech-bubble"
+              class="relative max-w-md rounded-2xl bg-white border-2 border-gold-400 px-5 py-3 text-sm sm:text-base font-semibold text-lavender-800 shadow-sm"
+            >
+              "อยู่ในเกณฑ์สมส่วนตามการประเมินเบื้องต้น"
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Separate Cards: BMI & TDEE -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- BMI Card -->
+          <div class="royal-card rounded-3xl p-6">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold text-lavender-600">ดัชนีมวลกาย (BMI)</span>
+              <span class="text-xl">💜</span>
+            </div>
+            <div id="bmi-value" class="text-4xl sm:text-5xl font-extrabold text-lavender-800">0.00</div>
+            <div id="bmi-category-title" class="mt-2 text-base font-bold text-gold-500"></div>
+            <p id="bmi-category-desc" class="mt-1.5 text-sm text-lavender-700 leading-relaxed"></p>
+          </div>
+
+          <!-- TDEE Card -->
+          <div class="royal-card rounded-3xl p-6">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold text-lavender-600">พลังงานที่ใช้ต่อวัน (TDEE)</span>
+              <span class="text-xl">🏮</span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="tdee-value" class="text-4xl sm:text-5xl font-extrabold text-lavender-800">0</span>
+              <span class="text-base font-bold text-lavender-600">kcal/วัน</span>
+            </div>
+            <div id="bmr-note" class="mt-2 text-sm font-semibold text-gold-500"></div>
+            <p class="mt-1.5 text-sm text-lavender-700 leading-relaxed">
+              คำนวณ BMR ด้วยสูตร Mifflin-St Jeor และคูณด้วยตัวคูณระดับกิจกรรม 5 ระดับ
+            </p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                id="save-memory-btn"
+                class="px-4 py-2 rounded-xl bg-lavender-600 hover:bg-lavender-700 text-white text-xs sm:text-sm font-bold transition"
+              >
+                🏮 บันทึกลงโคมความทรงจำ
+              </button>
+              <span id="save-feedback" class="text-xs font-semibold text-emerald-700 self-center"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Single Formal Health Advice Box -->
+        <div class="royal-card rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center gap-2 text-base font-extrabold text-lavender-800 mb-2">
+            <span>👑</span>
+            <span id="health-advice-title">คำแนะนำด้านสุขภาพและโภชนาการ</span>
+          </div>
+          <p id="health-advice-text" class="text-sm sm:text-base text-lavender-700 leading-relaxed"></p>
+        </div>
+
+        <!-- Feature: จานเสวยสมดุลแห่งโคโรนา (Placed BELOW Health Advice Box) -->
+        <section class="royal-card rounded-3xl p-5 sm:p-7">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-xs font-bold text-gold-500 uppercase tracking-wider">
+                <span>🍽️</span>
+                <span>ฟีเจอร์เสริม</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-lavender-800">จานเสวยสมดุลแห่งโคโรนา</h2>
+              <p class="text-xs sm:text-sm text-lavender-600">
+                คำนวณสัดส่วนสารอาหารจาก TDEE (คาร์บ &amp; โปรตีน = kcal ÷ 4, ไขมัน = kcal ÷ 9, แปลง kJ = kcal × 4.184)
+              </p>
+            </div>
+
+            <!-- 3 Goal Options -->
+            <div class="flex flex-wrap gap-2" role="group" aria-label="เป้าหมายสุขภาพ 3 ระดับ">
+              <button
+                type="button"
+                data-goal="maintain"
+                class="goal-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-lavender-600 bg-lavender-600 text-white transition"
+              >
+                รักษาสมดุล
+              </button>
+              <button
+                type="button"
+                data-goal="lose"
+                class="goal-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-gold-400 bg-white text-lavender-800 hover:bg-gold-100 transition"
+              >
+                ลดไขมัน
+              </button>
+              <button
+                type="button"
+                data-goal="gain"
+                class="goal-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-gold-400 bg-white text-lavender-800 hover:bg-gold-100 transition"
+              >
+                สร้างกล้ามเนื้อ
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <!-- 3-Part Royal Plate SVG -->
+            <div class="md:col-span-5 flex flex-col items-center">
+              <svg viewBox="0 0 220 220" class="w-48 h-48 sm:w-56 sm:h-56 drop-shadow-md" aria-label="จานเสวยแบ่ง 3 ส่วน">
+                <defs>
+                  <linearGradient id="carbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#8B65E8" />
+                    <stop offset="100%" stop-color="#6D4AC4" />
+                  </linearGradient>
+                  <linearGradient id="proteinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#F7D57A" />
+                    <stop offset="100%" stop-color="#D9A738" />
+                  </linearGradient>
+                  <linearGradient id="fatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#76C7B7" />
+                    <stop offset="100%" stop-color="#499E93" />
+                  </linearGradient>
+                </defs>
+                <circle cx="110" cy="110" r="104" fill="#FFFDF7" stroke="#CFA443" stroke-width="6" />
+                <circle cx="110" cy="110" r="90" fill="#FDF8F2" stroke="#E8C568" stroke-width="2" stroke-dasharray="5 5" />
+                <path id="slice-carb" d="" fill="url(#carbGrad)" stroke="#FFFFFF" stroke-width="2.5" />
+                <path id="slice-protein" d="" fill="url(#proteinGrad)" stroke="#FFFFFF" stroke-width="2.5" />
+                <path id="slice-fat" d="" fill="url(#fatGrad)" stroke="#FFFFFF" stroke-width="2.5" />
+                <circle cx="110" cy="110" r="35" fill="#FFFFFF" stroke="#CFA443" stroke-width="3" />
+                <text x="110" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="#53359E">เป้าหมาย</text>
+                <text id="plate-target-kcal" x="110" y="122" text-anchor="middle" font-size="12" font-weight="800" fill="#CFA443">0 kcal</text>
+              </svg>
+              <div id="plate-target-kj" class="mt-2 text-xs sm:text-sm font-bold text-lavender-700">
+                พลังงานรวม: 0 kJ / วัน
+              </div>
+            </div>
+
+            <!-- 3 Macro Breakdown Cards -->
+            <div class="md:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div class="rounded-2xl border-2 border-lavender-300 bg-lavender-50 p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center gap-1.5 text-xs font-bold text-lavender-700">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#7A56D6] inline-block"></span>
+                    <span>คาร์โบไฮเดรต</span>
+                  </div>
+                  <div id="carb-grams" class="text-2xl font-extrabold text-lavender-800 mt-1">0 g</div>
+                  <div id="carb-meta" class="text-xs text-lavender-600 mt-1">0 kcal • 0 kJ</div>
+                </div>
+                <p class="mt-2.5 pt-2 border-t border-lavender-200 text-[11px] leading-relaxed text-lavender-700">
+                  แนะนำ: ธัญพืชไม่ขัดสีและผักราก
+                </p>
+              </div>
+              <div class="rounded-2xl border-2 border-gold-400 bg-gold-100 p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center gap-1.5 text-xs font-bold text-amber-800">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#E2B447] inline-block"></span>
+                    <span>โปรตีน</span>
+                  </div>
+                  <div id="protein-grams" class="text-2xl font-extrabold text-lavender-800 mt-1">0 g</div>
+                  <div id="protein-meta" class="text-xs text-amber-800/80 mt-1">0 kcal • 0 kJ</div>
+                </div>
+                <p class="mt-2.5 pt-2 border-t border-gold-300 text-[11px] leading-relaxed text-amber-900">
+                  แนะนำ: เนื้อสัตว์ไม่ติดมัน ปลา ไข่ และพืชตระกูลถั่ว
+                </p>
+              </div>
+              <div class="rounded-2xl border-2 border-teal-300 bg-teal-50/80 p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center gap-1.5 text-xs font-bold text-teal-800">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#55A89B] inline-block"></span>
+                    <span>ไขมันดี</span>
+                  </div>
+                  <div id="fat-grams" class="text-2xl font-extrabold text-lavender-800 mt-1">0 g</div>
+                  <div id="fat-meta" class="text-xs text-teal-700 mt-1">0 kcal • 0 kJ</div>
+                </div>
+                <p class="mt-2.5 pt-2 border-t border-teal-200 text-[11px] leading-relaxed text-teal-900">
+                  แนะนำ: น้ำมันพืชคุณภาพดีและถั่วเปลือกแข็ง
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bonus Feature: น้ำพุแห่งโคโรนา (Daily Hydration Magic) -->
+        <section class="royal-card rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-xs font-bold text-lavender-600 uppercase tracking-wider">
+                <span>💧</span>
+                <span>ฟีเจอร์เสริมพิเศษ</span>
+              </div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-lavender-800">น้ำพุแห่งโคโรนา — เป้าหมายน้ำดื่มประจำวัน</h2>
+              <p class="text-xs sm:text-sm text-lavender-600">
+                คำนวณปริมาณน้ำที่แนะนำต่อวัน (น้ำหนัก × 33 ml) แตะแก้วน้ำเพื่อติดตามปริมาณที่ดื่ม
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="water-goal-badge" class="px-3.5 py-1.5 rounded-full bg-lavender-100 border border-lavender-300 text-lavender-800 text-xs sm:text-sm font-extrabold">
+                เป้าหมาย: 0 ลิตร (0 แก้ว)
+              </span>
+              <button
+                type="button"
+                id="reset-water-btn"
+                class="px-3 py-1.5 rounded-xl border border-gold-400 bg-gold-100 hover:bg-gold-200 text-lavender-800 text-xs font-bold transition"
+              >
+                รีเซ็ต
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5" id="water-glasses-container" aria-label="ตัวติดตามการดื่มน้ำ"></div>
+          <div class="mt-3 flex items-center justify-between text-xs font-semibold text-lavender-700">
+            <span id="water-progress-text">ดื่มไปแล้ว 0 แก้ว (0 ml)</span>
+            <span id="water-percent-text" class="text-lavender-800 font-bold">0%</span>
+          </div>
+          <div class="mt-1.5 h-3 w-full rounded-full bg-lavender-100 overflow-hidden border border-lavender-200">
+            <div id="water-progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-lavender-400 via-sky-300 to-teal-300 transition-all duration-300"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- PAGE 2: Lantern Memories (localStorage) -->
+    <section id="page-memories" class="hidden space-y-5">
+      <div class="royal-card rounded-3xl p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-lavender-800">🏮 โคมความทรงจำแห่งโคโรนา</h2>
+            <p class="text-xs sm:text-sm text-lavender-600">
+              บันทึกผลลัพธ์สุขภาพและสัดส่วนจานเสวยไว้ในเครื่องของคุณ (localStorage เท่านั้น ไม่มี Backend)
+            </p>
+          </div>
+          <button
+            type="button"
+            id="clear-memories-btn"
+            class="px-4 py-2 rounded-xl border-2 border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-bold transition"
+          >
+            ล้างความทรงจำทั้งหมด
+          </button>
+        </div>
+
+        <div id="memories-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- Romantic Lantern-Lake & Gondola Footer Decoration -->
+    <footer class="mt-8 pb-4 text-center relative">
+      <svg viewBox="0 0 600 90" class="w-full max-w-2xl mx-auto h-20 opacity-85" aria-hidden="true">
+        <defs>
+          <linearGradient id="lakeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#E2D2FF" stop-opacity="0.2" />
+            <stop offset="50%" stop-color="#FDE68A" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#E2D2FF" stop-opacity="0.2" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="300" cy="72" rx="280" ry="14" fill="url(#lakeGrad)" />
+        <path d="M210 56 C220 74, 380 74, 392 52 C398 40, 390 28, 384 32 C382 44, 360 56, 300 56 C240 56, 224 46, 218 36 C212 30, 204 42, 210 56 Z" fill="#6D4AC4" opacity="0.82" />
+        <path d="M388 32 Q398 14 410 22" stroke="#6D4AC4" stroke-width="2" fill="none" />
+        <rect x="406" y="22" width="10" height="14" rx="4" fill="#FDE68A" stroke="#D97706" stroke-width="1.2" />
+        <circle cx="240" cy="74" r="2.2" fill="#FBBF24" opacity="0.7" />
+        <circle cx="310" cy="78" r="2.8" fill="#FDE68A" opacity="0.8" />
+        <circle cx="365" cy="73" r="2" fill="#FBBF24" opacity="0.65" />
+      </svg>
+      <p class="text-xs font-semibold text-lavender-600/80">
+        TANGLED HEALTH &amp; MAGIC • เทศกาลปล่อยโคมลอยอาณาจักรโคโรนา
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'tangled_health_lantern_memories_v1';
+
+      // DOM elements
+      const tabCalculator = document.getElementById('tab-calculator');
+      const tabMemories = document.getElementById('tab-memories');
+      const pageCalculator = document.getElementById('page-calculator');
+      const pageMemories = document.getElementById('page-memories');
+      const memoryCountBadge = document.getElementById('memory-count-badge');
+
+      const form = document.getElementById('health-form');
+      const weightInput = document.getElementById('weight');
+      const heightInput = document.getElementById('height');
+      const ageInput = document.getElementById('age');
+      const genderInput = document.getElementById('gender');
+      const activityInput = document.getElementById('activity');
+      const resetBtn = document.getElementById('reset-btn');
+
+      const errorBox = document.getElementById('error-box');
+      const errorText = document.getElementById('error-text');
+      const resultsSection = document.getElementById('results-section');
+
+      const royalBadgeText = document.getElementById('royal-badge-text');
+      const royalCharacterContainer = document.getElementById('royal-character-container');
+      const royalStatusBigEl = document.getElementById('royal-status-big');
+      const royalSpeechBubbleEl = document.getElementById('royal-speech-bubble');
+
+      const bmiValueEl = document.getElementById('bmi-value');
+      const bmiCategoryTitleEl = document.getElementById('bmi-category-title');
+      const bmiCategoryDescEl = document.getElementById('bmi-category-desc');
+
+      const tdeeValueEl = document.getElementById('tdee-value');
+      const bmrNoteEl = document.getElementById('bmr-note');
+      const healthAdviceTitleEl = document.getElementById('health-advice-title');
+      const healthAdviceTextEl = document.getElementById('health-advice-text');
+
+      const goalButtons = document.querySelectorAll('.goal-btn');
+      const plateTargetKcalEl = document.getElementById('plate-target-kcal');
+      const plateTargetKjEl = document.getElementById('plate-target-kj');
+      const carbGramsEl = document.getElementById('carb-grams');
+      const carbMetaEl = document.getElementById('carb-meta');
+      const proteinGramsEl = document.getElementById('protein-grams');
+      const proteinMetaEl = document.getElementById('protein-meta');
+      const fatGramsEl = document.getElementById('fat-grams');
+      const fatMetaEl = document.getElementById('fat-meta');
+
+      const sliceCarbEl = document.getElementById('slice-carb');
+      const sliceProteinEl = document.getElementById('slice-protein');
+      const sliceFatEl = document.getElementById('slice-fat');
+
+      const saveMemoryBtn = document.getElementById('save-memory-btn');
+      const saveFeedbackEl = document.getElementById('save-feedback');
+      const clearMemoriesBtn = document.getElementById('clear-memories-btn');
+      const memoriesListEl = document.getElementById('memories-list');
+
+      const waterGoalBadgeEl = document.getElementById('water-goal-badge');
+      const waterGlassesContainerEl = document.getElementById('water-glasses-container');
+      const waterProgressTextEl = document.getElementById('water-progress-text');
+      const waterPercentTextEl = document.getElementById('water-percent-text');
+      const waterProgressBarEl = document.getElementById('water-progress-bar');
+      const resetWaterBtn = document.getElementById('reset-water-btn');
+
+      let latestTdee = 0;
+      let currentGoal = 'maintain';
+      let waterGoalGlasses = 8;
+      let waterDrunkGlasses = 0;
+
+      // Ambient floating lanterns & sparkles
+      function initAmbientEffects() {
+        const layer = document.getElementById('ambient-layer');
+        if (!layer) return;
+
+        const lanternPositions = [
+          { left: '6%', top: '88%', size: 36, delay: '-2s', duration: '18s', anim: 'lantern-float', opacity: 0.72 },
+          { left: '18%', top: '96%', size: 28, delay: '-9s', duration: '22s', anim: 'lantern-drift', opacity: 0.58 },
+          { left: '34%', top: '84%', size: 22, delay: '-14s', duration: '25s', anim: 'lantern-float', opacity: 0.48 },
+          { left: '62%', top: '92%', size: 26, delay: '-5s', duration: '21s', anim: 'lantern-drift', opacity: 0.52 },
+          { left: '80%', top: '86%', size: 44, delay: '-11s', duration: '17s', anim: 'lantern-float', opacity: 0.8 },
+          { left: '92%', top: '98%', size: 30, delay: '-16s', duration: '23s', anim: 'lantern-drift', opacity: 0.62 },
+          { left: '8%', top: '104%', size: 32, delay: '-7s', duration: '20s', anim: 'lantern-drift', opacity: 0.64 },
+          { left: '25%', top: '108%', size: 38, delay: '-3s', duration: '19s', anim: 'lantern-float', opacity: 0.72 },
+          { left: '52%', top: '112%', size: 26, delay: '-13s', duration: '24s', anim: 'lantern-drift', opacity: 0.5 },
+          { left: '75%', top: '106%', size: 40, delay: '-6s', duration: '18s', anim: 'lantern-float', opacity: 0.74 },
+          { left: '89%', top: '116%', size: 34, delay: '-18s', duration: '22s', anim: 'lantern-drift', opacity: 0.66 }
+        ];
+
+        lanternPositions.forEach((pos) => {
+          const el = document.createElement('div');
+          el.className = `${pos.anim} absolute`;
+          el.style.left = pos.left;
+          el.style.top = pos.top;
+          el.style.opacity = String(pos.opacity);
+          el.style.animationDelay = pos.delay;
+          el.style.animationDuration = pos.duration;
+          el.innerHTML = `
+            <svg width="${pos.size}" height="${pos.size * 1.35}" viewBox="0 0 40 54" class="drop-shadow-[0_6px_14px_rgba(245,158,11,0.35)]">
+              <defs>
+                <radialGradient id="glow-${pos.size}-${pos.left.replace('%','')}" cx="50%" cy="50%" r="55%">
+                  <stop offset="0%" stop-color="#FFFBEB" />
+                  <stop offset="55%" stop-color="#FBBF24" />
+                  <stop offset="100%" stop-color="#D97706" />
+                </radialGradient>
+              </defs>
+              <rect x="7" y="8" width="26" height="36" rx="11" fill="url(#glow-${pos.size}-${pos.left.replace('%','')})" stroke="#F59E0B" stroke-width="1.8" />
+              <line x1="12" y1="8" x2="28" y2="8" stroke="#92400E" stroke-width="3" stroke-linecap="round" />
+              <line x1="12" y1="44" x2="28" y2="44" stroke="#92400E" stroke-width="3" stroke-linecap="round" />
+              <circle cx="20" cy="49" r="2.2" fill="#F59E0B" />
+            </svg>
+          `;
+          layer.appendChild(el);
+        });
+
+        for (let i = 0; i < 18; i += 1) {
+          const star = document.createElement('div');
+          star.className = 'sparkle-twinkle absolute text-gold-400 select-none';
+          star.style.left = `${(i * 17 + 6) % 96}%`;
+          star.style.top = `${(i * 23 + 8) % 92}%`;
+          star.style.fontSize = `${11 + (i % 3) * 5}px`;
+          star.style.animationDelay = `${(i % 5) * 0.6}s`;
+          star.textContent = i % 2 === 0 ? '✦' : '✧';
+          layer.appendChild(star);
+        }
+      }
+
+      // Two-page switcher
+      function switchPage(page) {
+        const isCalc = page === 'calculator';
+        pageCalculator.classList.toggle('hidden', !isCalc);
+        pageMemories.classList.toggle('hidden', isCalc);
+
+        tabCalculator.className = isCalc
+          ? 'px-4 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-lavender-400 to-rose-300 text-white shadow transition'
+          : 'px-4 sm:px-6 py-2.5 rounded-xl text-sm font-bold text-lavender-700 hover:bg-white/80 transition';
+
+        tabMemories.className = !isCalc
+          ? 'px-4 sm:px-6 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-lavender-400 to-rose-300 text-white shadow transition flex items-center gap-1.5'
+          : 'px-4 sm:px-6 py-2.5 rounded-xl text-sm font-bold text-lavender-700 hover:bg-white/80 transition flex items-center gap-1.5';
+
+        if (!isCalc) {
+          renderMemories();
+        }
+      }
+
+      // Gender-aware SVG Royal Character (3 distinct body sizes: thin, fit, plus)
+      function renderRoyalCharacterSVG(gender, tier) {
+        const widthMap = { thin: 96, fit: 158, plus: 222 };
+        const bodyWidth = widthMap[tier] || 158;
+
+        if (gender === 'male') {
+          return `
+            <svg viewBox="0 0 260 210" class="w-60 h-48" aria-label="ฟลินน์แห่งโคโรนา">
+              <ellipse cx="130" cy="194" rx="${bodyWidth * 0.36}" ry="9" fill="#E2D2FF" />
+              <rect x="${130 - bodyWidth * 0.27}" y="92" width="${bodyWidth * 0.54}" height="76" rx="26" fill="#9BB5F5" />
+              <path d="M${130 - bodyWidth * 0.27} 102 L${130 - bodyWidth * 0.42} 162 L${130 - bodyWidth * 0.14} 168 Z" fill="#FDE68A" opacity="0.9" />
+              <path d="M${130 + bodyWidth * 0.27} 102 L${130 + bodyWidth * 0.42} 162 L${130 + bodyWidth * 0.14} 168 Z" fill="#FDE68A" opacity="0.9" />
+              <rect x="${130 - Math.max(20, bodyWidth * 0.16)}" y="162" width="18" height="32" rx="8" fill="#6243A8" />
+              <rect x="${130 + Math.max(2, bodyWidth * 0.16 - 18)}" y="162" width="18" height="32" rx="8" fill="#6243A8" />
+              <circle cx="130" cy="64" r="26" fill="#FFF1E6" />
+              <path d="M104 60 Q130 32 156 60 Q150 40 130 38 Q110 40 104 60 Z" fill="#8D6E63" />
+              <path d="M112 40 L120 22 L130 33 L140 22 L148 40 Z" fill="#FFE68A" stroke="#ECCB77" stroke-width="2" />
+              <circle cx="120" cy="65" r="3" fill="#472D82" />
+              <circle cx="140" cy="65" r="3" fill="#472D82" />
+              <path d="M123 75 Q130 81 137 75" stroke="#C96B84" stroke-width="2.5" fill="none" stroke-linecap="round" />
+            </svg>
+          `;
+        }
+
+        return `
+          <svg viewBox="0 0 260 210" class="w-60 h-48" aria-label="ราพันเซลแห่งโคโรนา">
+            <ellipse cx="130" cy="194" rx="${bodyWidth * 0.38}" ry="9" fill="#FFE3EC" />
+            <path d="M${130 - bodyWidth * 0.24} 84 C${130 - bodyWidth * 0.48} 135, ${130 - bodyWidth * 0.56} 175, 130 184 C${130 + bodyWidth * 0.56} 175, ${130 + bodyWidth * 0.48} 135, ${130 + bodyWidth * 0.24} 84 Z" fill="#F7B2CA" />
+            <path d="M130 96 L${130 - bodyWidth * 0.14} 184 L${130 + bodyWidth * 0.14} 184 Z" fill="#F1E8FF" opacity="0.85" />
+            <circle cx="130" cy="62" r="25" fill="#FFF1E6" />
+            <path d="M105 60 C96 110, 106 152, 118 170 M155 60 C164 110, 154 152, 142 170" stroke="#FDE08D" stroke-width="10" stroke-linecap="round" fill="none" />
+            <path d="M113 38 L121 20 L130 31 L139 20 L147 38 Z" fill="#FFE68A" stroke="#ECCB77" stroke-width="2" />
+            <circle cx="130" cy="25" r="2.2" fill="#F59BB8" />
+            <circle cx="120" cy="63" r="3" fill="#472D82" />
+            <circle cx="140" cy="63" r="3" fill="#472D82" />
+            <circle cx="115" cy="68" r="3" fill="#FFC7DA" opacity="0.85" />
+            <circle cx="145" cy="68" r="3" fill="#FFC7DA" opacity="0.85" />
+            <path d="M123 73 Q130 79 137 73" stroke="#E07A9A" stroke-width="2.5" fill="none" stroke-linecap="round" />
+          </svg>
+        `;
+      }
+
+      // Formal age-aware BMI category & single consolidated guidance
+      function getBmiCategory(bmi, age) {
+        const isMinor = age < 18;
+        const isSenior = age >= 65;
+
+        const disclaimer = isMinor
+          ? ' ข้อมูลนี้เป็นการประเมินเบื้องต้นสำหรับเด็กและเยาวชน ไม่ควรนำไปปรับพฤติกรรมการบริโภคเองอย่างเคร่งครัด ควรปรึกษาแพทย์หรือนักโภชนาการเพื่อประเมินตามเกณฑ์การเจริญเติบโต'
+          : isSenior
+            ? ' สำหรับผู้สูงอายุ ควรพิจารณาองค์ประกอบร่างกายและโรคประจำตัวร่วมกับแพทย์'
+            : '';
+
+        if (bmi < 18.5) {
+          return {
+            tier: 'thin',
+            shortLabel: 'ผอม',
+            quote: 'น้ำหนักต่ำกว่าเกณฑ์ตามการประเมินเบื้องต้น',
+            badgeClass: 'text-3xl sm:text-4xl font-extrabold tracking-wide px-7 py-2 rounded-2xl border-2 shadow-sm bg-sky-100 border-sky-300 text-sky-800',
+            title: 'น้ำหนักน้อยกว่าเกณฑ์ (BMI < 18.5)',
+            desc: 'ค่าดัชนีมวลกายอยู่ต่ำกว่าเกณฑ์มาตรฐานผู้ใหญ่',
+            adviceTitle: isMinor ? 'คำแนะนำด้านสุขภาพ (เด็กและเยาวชน)' : 'คำแนะนำด้านสุขภาพและโภชนาการ',
+            advice: 'ควรรับประทานอาหารให้ครบ 5 หมู่ เพิ่มแหล่งโปรตีนและพลังงานที่มีคุณภาพอย่างค่อยเป็นค่อยไป ร่วมกับการออกกำลังกายเสริมสร้างกล้ามเนื้อตามความเหมาะสม' + disclaimer
+          };
+        }
+        if (bmi < 25) {
+          return {
+            tier: 'fit',
+            shortLabel: 'สมส่วน',
+            quote: 'อยู่ในเกณฑ์สมส่วนตามการประเมินเบื้องต้น',
+            badgeClass: 'text-3xl sm:text-4xl font-extrabold tracking-wide px-7 py-2 rounded-2xl border-2 shadow-sm bg-emerald-100 border-emerald-300 text-emerald-800',
+            title: 'สมส่วน (BMI 18.5 – 24.9)',
+            desc: 'ค่าดัชนีมวลกายอยู่ในเกณฑ์มาตรฐานผู้ใหญ่',
+            adviceTitle: isMinor ? 'คำแนะนำด้านสุขภาพ (เด็กและเยาวชน)' : 'คำแนะนำด้านสุขภาพและโภชนาการ',
+            advice: 'ควรรักษาระดับพลังงานและสัดส่วนสารอาหารให้สมดุล ดื่มน้ำให้เพียงพอ พักผ่อนให้ครบถ้วน และออกกำลังกายอย่างสม่ำเสมอ' + disclaimer
+          };
+        }
+        return {
+          tier: 'plus',
+          shortLabel: 'อ้วน',
+          quote: 'น้ำหนักเกินเกณฑ์ตามการประเมินเบื้องต้น',
+          badgeClass: 'text-3xl sm:text-4xl font-extrabold tracking-wide px-7 py-2 rounded-2xl border-2 shadow-sm bg-rose-100 border-rose-300 text-rose-800',
+          title: 'น้ำหนักเกินเกณฑ์ (BMI ≥ 25.0)',
+          desc: 'ค่าดัชนีมวลกายสูงกว่าเกณฑ์มาตรฐานผู้ใหญ่',
+          adviceTitle: isMinor ? 'คำแนะนำด้านสุขภาพ (เด็กและเยาวชน)' : 'คำแนะนำด้านสุขภาพและโภชนาการ',
+          advice: 'ควรควบคุมปริมาณอาหารแปรรูป ของทอด และเครื่องดื่มที่มีน้ำตาล เพิ่มผักใบเขียวและโปรตีนไม่ติดมัน พร้อมเพิ่มกิจกรรมทางกายอย่างปลอดภัย' + disclaimer
+        };
+      }
+
+      // Royal Plate macro calculator
+      function polarToCartesian(cx, cy, r, angleDeg) {
+        const rad = ((angleDeg - 90) * Math.PI) / 180;
+        return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+      }
+
+      function describePieSlice(cx, cy, r, startAngle, endAngle) {
+        const start = polarToCartesian(cx, cy, r, endAngle);
+        const end = polarToCartesian(cx, cy, r, startAngle);
+        const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1';
+        return `M ${cx} ${cy} L ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArcFlag} 0 ${end.x.toFixed(2)} ${end.y.toFixed(2)} Z`;
+      }
+
+      function updateRoyalPlateSlices(r) {
+        if (!sliceCarbEl || !sliceProteinEl || !sliceFatEl) return;
+        const carbEnd = r.carb * 360;
+        const proteinEnd = carbEnd + r.protein * 360;
+        sliceCarbEl.setAttribute('d', describePieSlice(110, 110, 82, 0, carbEnd));
+        sliceProteinEl.setAttribute('d', describePieSlice(110, 110, 82, carbEnd, proteinEnd));
+        sliceFatEl.setAttribute('d', describePieSlice(110, 110, 82, proteinEnd, 360));
+      }
+
+      function updateRoyalPlate() {
+        if (!latestTdee) return;
+
+        const multipliers = { maintain: 1, lose: 0.85, gain: 1.12 };
+        const ratios = {
+          maintain: { carb: 0.5, protein: 0.25, fat: 0.25 },
+          lose: { carb: 0.4, protein: 0.35, fat: 0.25 },
+          gain: { carb: 0.5, protein: 0.3, fat: 0.2 }
+        };
+
+        const targetKcal = Math.round(latestTdee * (multipliers[currentGoal] || 1));
+        const targetKj = Math.round(targetKcal * 4.184);
+        const r = ratios[currentGoal] || ratios.maintain;
+
+        updateRoyalPlateSlices(r);
+
+        const carbKcal = targetKcal * r.carb;
+        const proteinKcal = targetKcal * r.protein;
+        const fatKcal = targetKcal * r.fat;
+
+        const carbGrams = Math.round(carbKcal / 4);
+        const proteinGrams = Math.round(proteinKcal / 4);
+        const fatGrams = Math.round(fatKcal / 9);
+
+        plateTargetKcalEl.textContent = `${targetKcal.toLocaleString('th-TH')} kcal`;
+        plateTargetKjEl.textContent = `พลังงานรวม: ${targetKj.toLocaleString('th-TH')} kJ / วัน`;
+
+        carbGramsEl.textContent = `${carbGrams} g`;
+        carbMetaEl.textContent = `${Math.round(carbKcal)} kcal • ${Math.round(carbKcal * 4.184)} kJ`;
+
+        proteinGramsEl.textContent = `${proteinGrams} g`;
+        proteinMetaEl.textContent = `${Math.round(proteinKcal)} kcal • ${Math.round(proteinKcal * 4.184)} kJ`;
+
+        fatGramsEl.textContent = `${fatGrams} g`;
+        fatMetaEl.textContent = `${Math.round(fatKcal)} kcal • ${Math.round(fatKcal * 4.184)} kJ`;
+      }
+
+      // Bonus Feature: น้ำพุแห่งโคโรนา (Hydration tracker)
+      function renderWaterTracker(weightKg) {
+        if (typeof weightKg === 'number' && !Number.isNaN(weightKg)) {
+          const ml = Math.round(weightKg * 33);
+          waterGoalGlasses = Math.max(4, Math.min(16, Math.round(ml / 250)));
+          waterDrunkGlasses = Math.min(waterDrunkGlasses, waterGoalGlasses);
+          waterGoalBadgeEl.textContent = `เป้าหมาย: ${(ml / 1000).toFixed(1)} ลิตร (${waterGoalGlasses} แก้ว)`;
+        }
+
+        waterGlassesContainerEl.innerHTML = '';
+        for (let i = 1; i <= waterGoalGlasses; i += 1) {
+          const filled = i <= waterDrunkGlasses;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = filled
+            ? 'w-11 h-11 rounded-2xl border-2 border-teal-400 bg-gradient-to-b from-sky-200 to-teal-200 text-lg shadow-sm transition transform hover:-translate-y-0.5'
+            : 'w-11 h-11 rounded-2xl border-2 border-lavender-200 bg-white/90 text-lg opacity-55 hover:opacity-100 transition';
+          btn.textContent = '💧';
+          btn.setAttribute('aria-label', `แก้วที่ ${i}`);
+          btn.addEventListener('click', () => {
+            waterDrunkGlasses = i === waterDrunkGlasses ? i - 1 : i;
+            renderWaterTracker();
+          });
+          waterGlassesContainerEl.appendChild(btn);
+        }
+
+        const pct = Math.min(100, Math.round((waterDrunkGlasses / waterGoalGlasses) * 100));
+        waterProgressTextEl.textContent = `ดื่มไปแล้ว ${waterDrunkGlasses} แก้ว (${waterDrunkGlasses * 250} ml)`;
+        waterPercentTextEl.textContent = `${pct}%`;
+        waterProgressBarEl.style.width = `${pct}%`;
+      }
+
+      function getMemories() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveMemories(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (e) {
+          // Ignore storage quota issues
+        }
+        updateMemoryBadge();
+      }
+
+      function updateMemoryBadge() {
+        memoryCountBadge.textContent = String(getMemories().length);
+      }
+
+      function renderMemories() {
+        const items = getMemories();
+        if (items.length === 0) {
+          memoriesListEl.innerHTML = `
+            <div class="col-span-full text-center py-10 text-lavender-600 text-sm font-medium">
+              ยังไม่มีโคมความทรงจำที่บันทึกไว้
+            </div>
+          `;
+          return;
+        }
+
+        memoriesListEl.innerHTML = items.map((item) => `
+          <article class="rounded-2xl border-2 border-gold-300 bg-white/90 p-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-lavender-100 text-lavender-800">
+                ${item.genderLabel} • ${item.ageGroup || 'ทุกวัย'} • อายุ ${item.age} ปี
+              </span>
+              <span class="text-xs text-lavender-600">${item.savedAt}</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <div class="text-lg font-extrabold text-lavender-800">BMI ${item.bmi}</div>
+              <div class="text-sm font-bold text-gold-500">${item.tdee} kcal/วัน</div>
+            </div>
+            <div class="mt-2 text-xs text-lavender-700">
+              จานเสวย (${item.goalShort}): คาร์บ ${item.carb} • โปรตีน ${item.protein} • ไขมัน ${item.fat}
+            </div>
+          </article>
+        `).join('');
+      }
+
+      function showError(message) {
+        errorText.textContent = message;
+        errorBox.classList.remove('hidden');
+        resultsSection.classList.add('hidden');
+      }
+
+      function clearError() {
+        errorBox.classList.add('hidden');
+      }
+
+      // Form submit handler
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearError();
+        saveFeedbackEl.textContent = '';
+
+        const weight = parseFloat(weightInput.value);
+        const height = parseFloat(heightInput.value);
+        const age = parseFloat(ageInput.value);
+        const gender = genderInput.value;
+        const activity = parseFloat(activityInput.value);
+
+        if (Number.isNaN(weight) || weight <= 0 || weight > 350) {
+          showError('กรุณากรอกน้ำหนัก (kg) ให้ถูกต้องระหว่าง 1 – 350 kg');
+          return;
+        }
+        if (Number.isNaN(height) || height <= 0 || height > 260) {
+          showError('กรุณากรอกส่วนสูง (cm) ให้ถูกต้องระหว่าง 1 – 260 cm');
+          return;
+        }
+        if (Number.isNaN(age) || age < 1 || age > 120) {
+          showError('กรุณากรอกอายุ (ปี) ให้ถูกต้องระหว่าง 1 – 120 ปี');
+          return;
+        }
+        if (!gender) {
+          showError('กรุณาเลือกเพศสำหรับสูตรคำนวณ');
+          return;
+        }
+        if (Number.isNaN(activity)) {
+          showError('กรุณาเลือกระดับกิจกรรม 5 ระดับ');
+          return;
+        }
+
+        const bmi = weight / Math.pow(height / 100, 2);
+        const bmr = gender === 'male'
+          ? (10 * weight) + (6.25 * height) - (5 * age) + 5
+          : (10 * weight) + (6.25 * height) - (5 * age) - 161;
+        const tdee = Math.round(bmr * activity);
+
+        latestTdee = tdee;
+
+        const category = getBmiCategory(bmi, age);
+        const roleName = gender === 'male' ? 'ฟลินน์' : 'ราพันเซล';
+        const ageGroupLabel = age < 12 ? 'เด็กเล็ก' : age < 18 ? 'เด็กโต/วัยรุ่น' : age >= 65 ? 'ผู้สูงอายุ' : 'ผู้ใหญ่';
+
+        bmiValueEl.textContent = bmi.toFixed(2);
+        bmiCategoryTitleEl.textContent = category.title;
+        bmiCategoryDescEl.textContent = category.desc;
+
+        tdeeValueEl.textContent = tdee.toLocaleString('th-TH');
+        bmrNoteEl.textContent = `BMR (Mifflin-St Jeor): ${Math.round(bmr).toLocaleString('th-TH')} kcal/วัน × ${activity}`;
+
+        healthAdviceTitleEl.textContent = category.adviceTitle;
+        healthAdviceTextEl.textContent = category.advice;
+
+        royalBadgeText.textContent = `ภาพจำลอง${roleName}แห่งโคโรนา (${ageGroupLabel})`;
+        royalCharacterContainer.innerHTML = renderRoyalCharacterSVG(gender, category.tier);
+        royalStatusBigEl.textContent = category.shortLabel;
+        royalStatusBigEl.className = category.badgeClass;
+        royalSpeechBubbleEl.textContent = `"${category.quote}"`;
+
+        updateRoyalPlate();
+        renderWaterTracker(weight);
+        resultsSection.classList.remove('hidden');
+        resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      // Reset handler
+      resetBtn.addEventListener('click', () => {
+        form.reset();
+        clearError();
+        resultsSection.classList.add('hidden');
+        saveFeedbackEl.textContent = '';
+        latestTdee = 0;
+        waterDrunkGlasses = 0;
+      });
+
+      resetWaterBtn.addEventListener('click', () => {
+        waterDrunkGlasses = 0;
+        renderWaterTracker();
+      });
+
+      // Goal buttons handler
+      goalButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentGoal = btn.dataset.goal || 'maintain';
+          goalButtons.forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? 'goal-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-lavender-600 bg-lavender-600 text-white transition'
+              : 'goal-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 border-gold-400 bg-white text-lavender-800 hover:bg-gold-100 transition';
+          });
+          updateRoyalPlate();
+        });
+      });
+
+      // Save memory handler
+      saveMemoryBtn.addEventListener('click', () => {
+        if (!latestTdee) return;
+        const goalShortMap = { maintain: 'รักษาสมดุล', lose: 'ลดไขมัน', gain: 'สร้างกล้ามเนื้อ' };
+        const ageNum = parseFloat(ageInput.value);
+        const ageGroup = ageNum < 12 ? 'เด็กเล็ก' : ageNum < 18 ? 'เด็กโต/วัยรุ่น' : ageNum >= 65 ? 'ผู้สูงอายุ' : 'ผู้ใหญ่';
+        const now = new Date();
+
+        const entry = {
+          genderLabel: genderInput.value === 'male' ? 'ชาย (ฟลินน์)' : 'หญิง (ราพันเซล)',
+          age: ageInput.value,
+          ageGroup,
+          bmi: bmiValueEl.textContent,
+          tdee: tdeeValueEl.textContent,
+          goalShort: goalShortMap[currentGoal] || 'รักษาสมดุล',
+          carb: carbGramsEl.textContent,
+          protein: proteinGramsEl.textContent,
+          fat: fatGramsEl.textContent,
+          savedAt: now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })
+        };
+
+        const current = getMemories();
+        current.unshift(entry);
+        saveMemories(current.slice(0, 20));
+        saveFeedbackEl.textContent = 'บันทึกเรียบร้อยแล้ว';
+      });
+
+      // Clear memories handler
+      clearMemoriesBtn.addEventListener('click', () => {
+        saveMemories([]);
+        renderMemories();
+      });
+
+      // Tab listeners
+      tabCalculator.addEventListener('click', () => switchPage('calculator'));
+      tabMemories.addEventListener('click', () => switchPage('memories'));
+
+      // Initialize
+      initAmbientEffects();
+      updateMemoryBadge();
+      updateRoyalPlateSlices({ carb: 0.5, protein: 0.25, fat: 0.25 });
+    })();
+  </script>
+</body>
+</html>
